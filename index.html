@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reptend Primes Interactive Explorer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 10px 0;
+            font-size: 1.5em;
+        }
+        
+        .formula-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+        }
+        
+        .cyclic-demo {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .cycle-row {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            padding: 5px;
+            margin: 5px 0;
+        }
+        
+        .highlight {
+            background: #ffffcc;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        
+        .calculator {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        input[type="number"] {
+            width: 150px;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            margin: 10px 10px 10px 0;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .result-box {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 500px;
+            margin: 30px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .polar-chart-container {
+            position: relative;
+            height: 800px;
+            margin: 30px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2196F3;
+        }
+        
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        #polarChart {
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔢 Reptend Primes Interactive Explorer</h1>
+            <p class="subtitle">Discovering the Cyclical Magic of Prime Reciprocals | Lee McCulloch-James <sup style="font-size: 0.8em;">©</sup></p>
+        </header>
+        
+        <div class="content">
+            <!-- Introduction Section -->
+            <div class="section">
+                <h2>What are Reptend Primes?</h2>
+                <p>A <strong>reptend prime</strong> is a prime number <em>p</em> for which the decimal expansion of 1/<em>p</em> has a repeating cycle of maximum length <em>p</em>-1. These primes exhibit remarkable cyclical properties.</p>
+                
+                <div class="info-box">
+                    <strong>Reptend primes under 100:</strong> 7, 17, 19, 23, 29, 47, 59, 61, 97
+                </div>
+            </div>
+            
+            <!-- The Magic of 1/7 -->
+            <div class="section">
+                <h2>The Magic of 1/7</h2>
+                
+                <h3>Decimal Expansion</h3>
+                <div class="formula-box">
+                    1/7 = 0.<span class="highlight">142857</span>142857142857...
+                </div>
+                
+                <p>The cycle length is 6 = 7 - 1, and the repeating sequence '142857' is called a <strong>cyclic number</strong>.</p>
+                
+                <h3>Cyclic Permutations</h3>
+                <div class="cyclic-demo">
+                    <div class="cycle-row">1 × 1/7 = 0.<span class="highlight">142857</span>...</div>
+                    <div class="cycle-row">2 × 1/7 = 0.<span class="highlight">285714</span>...</div>
+                    <div class="cycle-row">3 × 1/7 = 0.<span class="highlight">428571</span>...</div>
+                    <div class="cycle-row">4 × 1/7 = 0.<span class="highlight">571428</span>...</div>
+                    <div class="cycle-row">5 × 1/7 = 0.<span class="highlight">714285</span>...</div>
+                    <div class="cycle-row">6 × 1/7 = 0.<span class="highlight">857142</span>...</div>
+                </div>
+                
+                <div class="calculator">
+                    <h4>Interactive Powers of 10 mod p</h4>
+                    <label for="modPrime">Choose a prime: </label>
+                    <input type="number" id="modPrime" value="7" min="2" max="1000">
+                    <button onclick="explorePowersOfTen()">Compute Powers</button>
+                    <div id="powersResult"></div>
+                </div>
+                
+                <div class="calculator">
+                    <h4>Interactive Long Division</h4>
+                    <label for="divPrime">Choose a prime: </label>
+                    <input type="number" id="divPrime" value="7" min="2" max="1000">
+                    <button onclick="showLongDivision()">Show Long Division</button>
+                    <div id="longDivResult"></div>
+                </div>
+            </div>
+            
+            <!-- Cycle Type Analysis -->
+            <div class="section">
+                <h2>Cycle Type Analysis: The Resonant Ceiling</h2>
+                <p>For any prime <em>p</em>, the cycle length <em>c</em> divides <em>p</em>-1. We define the <strong>cycle type m</strong> as:</p>
+                
+                <div class="formula-box">
+                    m = (p - 1) / c<br><br>
+                    Rearranging: c = (p - 1) / m
+                </div>
+                
+                <p>Each cycle type <em>m</em> defines a line with gradient 1/<em>m</em>:</p>
+                
+                <div class="info-box">
+                    <strong>Linear Relationships by Cycle Type:</strong><br>
+                    • <strong>m = 1 (Reptend):</strong> c = (p - 1) / 1 = p - 1 → line with gradient 1<br>
+                    • <strong>m = 2:</strong> c = (p - 1) / 2 → line with gradient 1/2<br>
+                    • <strong>m = 3:</strong> c = (p - 1) / 3 → line with gradient 1/3<br>
+                    • <strong>m = 4:</strong> c = (p - 1) / 4 → line with gradient 1/4<br>
+                    <br>
+                    <strong>Examples:</strong><br>
+                    • Prime 3 (m=2): c = 1 lies on line c = (1/2)(p-1)<br>
+                    • Prime 43 (m=4): c = 42/4 = 10.5 lies on line c = (1/4)(p-1)<br>
+                    • Prime 7 (m=1): c = 6 lies on "resonant ceiling" c = p - 1
+                </div>
+                
+                <div class="calculator">
+                    <h4>Generate Cycle Type Chart</h4>
+                    <label for="chartMax">Analyze primes up to: </label>
+                    <input type="number" id="chartMax" value="200" min="50" max="1000">
+                    <button onclick="generateCycleChart()">Generate Chart</button>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="cycleChart"></canvas>
+                </div>
+                
+                <h3>Cycle Type Categories</h3>
+                <div class="calculator">
+                    <h4>Categorize Primes by Cycle Type</h4>
+                    <label for="categoryMax">Primes up to: </label>
+                    <input type="number" id="categoryMax" value="100" min="10" max="500">
+                    <button onclick="generateCategoryTable()">Generate Table</button>
+                </div>
+                
+                <div id="categoryTableContainer"></div>
+                
+                <h3>Distribution Decay Analysis</h3>
+                <p>A key observation: as cycle type <em>m</em> increases, the number of primes with that type <strong>decreases</strong>. Can we model this decay and use it to predict a prime's likely cycle length?</p>
+                
+                <div class="calculator">
+                    <h4>Analyze Distribution Decay</h4>
+                    <label for="decayMax">Analyze primes up to: </label>
+                    <input type="number" id="decayMax" value="2000" min="100" max="10000" step="100">
+                    <button onclick="analyzeDecay()">Analyze Decay Pattern</button>
+                </div>
+                
+                <div id="decayAnalysisContainer"></div>
+                
+                <div class="chart-container">
+                    <canvas id="decayChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Reptend Data Table -->
+            <div class="section">
+                <h2>Prime Data Table</h2>
+                <p>Comprehensive table showing cycle properties for all primes up to a given value:</p>
+                
+                <div class="calculator">
+                    <h4>Generate Data Table</h4>
+                    <label for="dataTableMax">Primes up to: </label>
+                    <input type="number" id="dataTableMax" value="50" min="10" max="200">
+                    <button onclick="generateDataTable()">Generate Table</button>
+                </div>
+                
+                <div id="dataTableContainer"></div>
+            </div>
+            
+            <!-- Golden Angle Polar Visualization -->
+            <div class="section">
+                <h2>Golden Angle Polar Visualization</h2>
+                <p>Numbers from 1 to <em>n</em> displayed using the golden angle φ = 137.507764° for angular spacing and logarithmic radii.</p>
+                
+                <div class="calculator">
+                    <h4>Generate Polar Plot</h4>
+                    <label for="polarMax">Numbers up to: </label>
+                    <input type="number" id="polarMax" value="1000" min="100" max="10000" step="100">
+                    <button onclick="generatePolarChart()">Generate Polar Plot</button>
+                </div>
+                
+                <div class="polar-chart-container">
+                    <canvas id="polarChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Python Code Section -->
+            <div class="section">
+                <h2>Python Implementation</h2>
+                
+                <h3>Finding Cycle Period</h3>
+                <pre style="background: #f8f9fa; color: #2d2d2d; padding: 20px; border-radius: 8px; overflow-x: auto; border: 1px solid #ddd;"><code>def find_cycle_period(prime):
+    """Find the length of the repeating decimal cycle for 1/prime."""
+    remainder = 1
+    seen_remainders = {}
+    position = 0
+    
+    while True:
+        remainder = (remainder % prime) * 10
+        position += 1
+        
+        if remainder == 0:
+            return 0  # No repeating cycle
+        
+        if remainder in seen_remainders:
+            return position - seen_remainders[remainder]
+        
+        seen_remainders[remainder] = position</code></pre>
+                
+                <h3>Checking if Prime is Reptend</h3>
+                <pre style="background: #f8f9fa; color: #2d2d2d; padding: 20px; border-radius: 8px; overflow-x: auto; border: 1px solid #ddd;"><code>def is_reptend_prime(prime):
+    """Check if prime is a reptend prime (cycle length = p-1)."""
+    if not is_prime(prime):
+        return False
+    cycle_length = find_cycle_period(prime)
+    return cycle_length == prime - 1</code></pre>
+                
+                <h3>Generating Cycle Type Data</h3>
+                <pre style="background: #f8f9fa; color: #2d2d2d; padding: 20px; border-radius: 8px; overflow-x: auto; border: 1px solid #ddd;"><code>def generate_cycle_data(max_prime):
+    """Generate cycle type data for primes up to max_prime."""
+    primes = [p for p in range(2, max_prime + 1) if is_prime(p)]
+    
+    data = []
+    for p in primes:
+        cycle_length = find_cycle_period(p)
+        if cycle_length > 0:
+            cycle_type = (p - 1) // cycle_length
+            data.append({
+                'prime': p,
+                'cycle_length': cycle_length,
+                'cycle_type': cycle_type,
+                'is_reptend': cycle_type == 1
+            })
+    
+    return data</code></pre>
+                
+                <h3>Golden Angle Polar Plot</h3>
+                <pre style="background: #f8f9fa; color: #2d2d2d; padding: 20px; border-radius: 8px; overflow-x: auto; border: 1px solid #ddd;"><code>import matplotlib.pyplot as plt
+import numpy as np
+
+golden_angle_deg = 137.507764
+golden_angle_rad = np.radians(golden_angle_deg)
+
+n = 10000
+theta = np.arange(n) * golden_angle_rad
+radii = np.log(np.arange(1, n + 1))
+
+# Color by type: composite (grey), prime (red), reptend (green)
+colors = ['green' if is_reptend_prime(i) 
+          else 'red' if is_prime(i) 
+          else 'grey' for i in range(1, n + 1)]
+
+plt.figure(figsize=(14, 14))
+ax = plt.subplot(projection='polar')
+ax.scatter(theta, radii, c=colors, s=sizes, alpha=0.75)
+plt.show()</code></pre>
+                
+                <div class="calculator">
+                    <h4>Interactive Code Questions</h4>
+                    <button onclick="showCodeQuestion(1)" style="margin: 5px;">Q1: Why track remainders?</button>
+                    <button onclick="showCodeQuestion(2)" style="margin: 5px;">Q2: Golden angle purpose?</button>
+                    <button onclick="showCodeQuestion(3)" style="margin: 5px;">Q3: Cycle type formula?</button>
+                    <button onclick="showCodeQuestion(4)" style="margin: 5px;">Q4: Logarithmic radii?</button>
+                    <div id="codeQuestionResult"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ========== UTILITY FUNCTIONS ==========
+        
+        function isPrime(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let i = 3; i * i <= n; i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+        
+        function getPrimes(max) {
+            const primes = [];
+            for (let i = 2; i <= max; i++) {
+                if (isPrime(i)) primes.push(i);
+            }
+            return primes;
+        }
+        
+        function findCyclePeriod(prime) {
+            let remainder = 1;
+            const seenRemainders = {};
+            let position = 0;
+            
+            while (true) {
+                remainder = (remainder % prime) * 10;
+                position++;
+                
+                if (remainder === 0) return 0;
+                
+                if (remainder in seenRemainders) {
+                    return position - seenRemainders[remainder];
+                }
+                
+                seenRemainders[remainder] = position;
+            }
+        }
+        
+        function getRepeatingCycle(prime) {
+            let remainder = 1;
+            const seenRemainders = {};
+            const cycleDigits = [];
+            
+            while (true) {
+                remainder = (remainder % prime) * 10;
+                
+                if (remainder in seenRemainders) {
+                    const start = seenRemainders[remainder];
+                    return cycleDigits.slice(start).join('');
+                }
+                
+                seenRemainders[remainder] = cycleDigits.length;
+                cycleDigits.push(Math.floor(remainder / prime));
+            }
+        }
+        
+        function isReptendPrime(prime) {
+            if (!isPrime(prime)) return false;
+            const period = findCyclePeriod(prime);
+            return period === prime - 1;
+        }
+        
+        // ========== POWERS OF TEN ==========
+        
+        function explorePowersOfTen() {
+            const p = parseInt(document.getElementById('modPrime').value);
+            
+            if (!isPrime(p)) {
+                alert('Please enter a prime number.');
+                return;
+            }
+            
+            let html = '<div class="result-box">';
+            html += '<h4>Powers of 10 modulo ' + p + ':</h4>';
+            html += '<div style="font-family: monospace;">';
+            
+            const remainders = [];
+            let cycleFound = false;
+            let cycleLength = 0;
+            
+            for (let i = 0; i <= p; i++) {
+                const power = Math.pow(10, i) % p;
+                remainders.push(power);
+                
+                html += '10<sup>' + i + '</sup> ≡ ' + power + ' (mod ' + p + ')';
+                
+                if (i > 0 && power === 1 && !cycleFound) {
+                    html += ' <span style="color: #667eea;">← cycle repeats!</span>';
+                    cycleFound = true;
+                    cycleLength = i;
+                }
+                html += '<br>';
+                
+                if (cycleFound && i >= cycleLength + 2) break;
+            }
+            
+            html += '</div>';
+            
+            const uniqueRemainders = [...new Set(remainders.slice(0, cycleLength))];
+            html += '<h4>Remainder Sequence:</h4>';
+            html += '<div style="font-family: monospace; font-size: 1.1em; color: #764ba2;">';
+            html += uniqueRemainders.join(', ');
+            html += '</div>';
+            
+            const nines = '9'.repeat(cycleLength);
+            const quotient = parseInt(nines) / p;
+            
+            html += '<h4>Shortcut Formula:</h4>';
+            html += '<div style="font-family: monospace; font-size: 1.1em;">';
+            html += '10<sup>' + cycleLength + '</sup> - 1 = ' + nines + '<br>';
+            html += nines + ' ÷ ' + p + ' = <span class="highlight">' + quotient + '</span>';
+            html += '</div></div>';
+            
+            document.getElementById('powersResult').innerHTML = html;
+        }
+        
+        function showLongDivision() {
+            const p = parseInt(document.getElementById('divPrime').value);
+            
+            if (!isPrime(p)) {
+                alert('Please enter a prime number.');
+                return;
+            }
+            
+            let html = '<div class="result-box">';
+            html += '<h4>Long Division: 1 ÷ ' + p + '</h4>';
+            html += '<div style="font-family: monospace; line-height: 1.8;">';
+            
+            let remainder = 1;
+            const seen = {};
+            let position = 0;
+            
+            while (!(remainder in seen) && position < 50) {
+                seen[remainder] = position;
+                
+                const dividend = remainder * 10;
+                const quotient = Math.floor(dividend / p);
+                const newRemainder = dividend % p;
+                
+                html += '• remainder ' + remainder + ' → ' + dividend + ' ÷ ' + p + ' = ';
+                html += '<strong style="color: #667eea;">' + quotient + '</strong>';
+                html += ' remainder ' + newRemainder;
+                
+                if (newRemainder in seen) {
+                    html += ' <span style="color: green;">→ cycle complete! ✓</span>';
+                    break;
+                }
+                
+                html += '<br>';
+                
+                remainder = newRemainder;
+                position++;
+                
+                if (remainder === 0) break;
+            }
+            
+            html += '</div>';
+            
+            const cycle = getRepeatingCycle(p);
+            html += '<h4>Resulting Decimal:</h4>';
+            html += '<div style="font-family: monospace; font-size: 1.3em; color: #764ba2;">';
+            html += '1/' + p + ' = 0.<span class="highlight">' + cycle + '</span>...';
+            html += '</div></div>';
+            
+            document.getElementById('longDivResult').innerHTML = html;
+        }
+        
+        // ========== CYCLE TYPE CHART ==========
+        
+        let cycleChartInstance = null;
+        
+        function generateCycleChart() {
+            const max = parseInt(document.getElementById('chartMax').value);
+            const primes = getPrimes(max);
+            
+            const datasets = {
+                1: { data: [], label: 'Cycle Type 1 (Reptend)', color: 'rgba(0, 200, 0, 0.9)' },
+                2: { data: [], label: 'Cycle Type 2', color: 'rgba(255, 0, 0, 0.6)' },
+                3: { data: [], label: 'Cycle Type 3', color: 'rgba(54, 162, 235, 0.6)' },
+                4: { data: [], label: 'Cycle Type 4', color: 'rgba(255, 206, 86, 0.6)' },
+                5: { data: [], label: 'Cycle Type 5', color: 'rgba(153, 102, 255, 0.6)' },
+                6: { data: [], label: 'Cycle Type 6', color: 'rgba(255, 159, 64, 0.6)' },
+                other: { data: [], label: 'Other Cycle Types', color: 'rgba(201, 203, 207, 0.5)' }
+            };
+            
+            primes.forEach(p => {
+                const cycleLength = findCyclePeriod(p);
+                if (cycleLength > 0) {
+                    const cycleType = (p - 1) / cycleLength;
+                    const key = cycleType <= 6 ? cycleType : 'other';
+                    datasets[key].data.push({ x: p, y: cycleLength });
+                }
+            });
+            
+            const chartData = [];
+            for (const key in datasets) {
+                if (datasets[key].data.length > 0) {
+                    chartData.push({
+                        label: datasets[key].label,
+                        data: datasets[key].data,
+                        backgroundColor: datasets[key].color,
+                        borderColor: datasets[key].color,
+                        pointRadius: key === 1 ? 5 : 3
+                    });
+                }
+            }
+            
+            const ctx = document.getElementById('cycleChart').getContext('2d');
+            
+            if (cycleChartInstance) {
+                cycleChartInstance.destroy();
+            }
+            
+            cycleChartInstance = new Chart(ctx, {
+                type: 'scatter',
+                data: { datasets: chartData },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: 'Prime Number'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Cycle Length'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Cycle Length vs Prime Number (up to ' + max + ')'
+                        },
+                        subtitle: {
+                            display: true,
+                            text: 'Reptend Primes (Green, m=1): gradient 1 | Type 2 (Red): gradient 1/2 | Type 3 (Blue): gradient 1/3'
+                        },
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // ========== CATEGORY TABLE ==========
+        
+        function generateCategoryTable() {
+            const max = parseInt(document.getElementById('categoryMax').value);
+            const primes = getPrimes(max);
+            
+            const categories = {};
+            
+            primes.forEach(p => {
+                const cycleLength = findCyclePeriod(p);
+                if (cycleLength > 0) {
+                    const cycleType = (p - 1) / cycleLength;
+                    if (!(cycleType in categories)) {
+                        categories[cycleType] = [];
+                    }
+                    categories[cycleType].push(p);
+                }
+            });
+            
+            const sortedTypes = Object.keys(categories).map(Number).sort((a,b) => a-b);
+            
+            let html = '<h3>Primes Categorized by Cycle Type m = (p-1)/c</h3>';
+            html += '<table>';
+            html += '<thead><tr><th>Cycle Type (m)</th><th>Gradient (1/m)</th><th>Count</th><th>Primes</th><th>Relationship</th></tr></thead>';
+            html += '<tbody>';
+            
+            sortedTypes.forEach(m => {
+                const primesInCategory = categories[m];
+                const gradient = (1/m).toFixed(3);
+                const relationship = m === 1 ? 'c = p - 1 (Reptend)' : 'c = (p - 1)/' + m;
+                
+                html += '<tr' + (m === 1 ? ' style="background: #e8f5e9;"' : '') + '>';
+                html += '<td><strong>' + m + '</strong></td>';
+                html += '<td><strong>' + gradient + '</strong></td>';
+                html += '<td>' + primesInCategory.length + '</td>';
+                html += '<td style="font-size: 0.9em;">' + primesInCategory.join(', ') + '</td>';
+                html += '<td><code>' + relationship + '</code></td>';
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            
+            // Analysis
+            html += '<h4>Pattern Analysis:</h4>';
+            html += '<ul style="margin-left: 30px; line-height: 1.8;">';
+            html += '<li><strong>Type 1 (Reptend, gradient 1):</strong> ' + categories[1].length + ' primes with maximum cycle length c = p - 1</li>';
+            
+            if (categories[2]) {
+                html += '<li><strong>Type 2 (gradient 1/2):</strong> ' + categories[2].length + ' primes with cycle length c = (p-1)/2</li>';
+            }
+            
+            if (categories[3]) {
+                html += '<li><strong>Type 3 (gradient 1/3):</strong> ' + categories[3].length + ' primes with cycle length c = (p-1)/3</li>';
+            }
+            
+            const totalCategorized = sortedTypes.reduce((sum, m) => sum + categories[m].length, 0);
+            html += '<li><strong>Total primes analyzed:</strong> ' + totalCategorized + '</li>';
+            html += '<li><strong>Different cycle types found:</strong> ' + sortedTypes.length + '</li>';
+            html += '</ul>';
+            
+            document.getElementById('categoryTableContainer').innerHTML = html;
+        }
+        
+        // ========== DATA TABLE ==========
+        
+        function generateDataTable() {
+            const max = parseInt(document.getElementById('dataTableMax').value);
+            const primes = getPrimes(max);
+            
+            let html = '<table>';
+            html += '<thead><tr><th>Prime</th><th>Cycle Length</th><th>Cycle Type</th><th>Reptend</th><th>Repeating Cycle</th></tr></thead>';
+            html += '<tbody>';
+            
+            primes.forEach(p => {
+                const cycleLength = findCyclePeriod(p);
+                const cycle = cycleLength > 0 ? getRepeatingCycle(p) : '-';
+                const cycleType = cycleLength === 0 ? '-' : (p - 1) / cycleLength;
+                const isReptend = cycleLength === p - 1;
+                
+                const rowStyle = isReptend ? 'background: #e8f5e9;' : '';
+                html += '<tr style="' + rowStyle + '">';
+                html += '<td><strong>' + p + '</strong></td>';
+                html += '<td>' + (cycleLength === 0 ? '-' : cycleLength) + '</td>';
+                html += '<td>' + cycleType + '</td>';
+                html += '<td>' + (isReptend ? '✓' : '') + '</td>';
+                html += '<td><code>' + (cycle.length > 30 ? cycle.substring(0, 30) + '...' : cycle) + '</code></td>';
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            
+            // Summary
+            const reptendCount = primes.filter(p => findCyclePeriod(p) === p - 1).length;
+            html += '<div class="info-box" style="margin-top: 20px;">';
+            html += '<strong>Summary:</strong><br>';
+            html += 'Total primes: ' + primes.length + '<br>';
+            html += 'Reptend primes: ' + reptendCount + '<br>';
+            html += 'Percentage reptend: ' + ((reptendCount / primes.length) * 100).toFixed(1) + '%';
+            html += '</div>';
+            
+            document.getElementById('dataTableContainer').innerHTML = html;
+        }
+        
+        // ========== DECAY ANALYSIS ==========
+        
+        let decayChartInstance = null;
+        
+        function analyzeDecay() {
+            const max = parseInt(document.getElementById('decayMax').value);
+            const primes = getPrimes(max);
+            
+            // Count primes by cycle type
+            const typeCounts = {};
+            const typePercentages = {};
+            
+            primes.forEach(p => {
+                const cycleLength = findCyclePeriod(p);
+                if (cycleLength > 0) {
+                    const cycleType = (p - 1) / cycleLength;
+                    typeCounts[cycleType] = (typeCounts[cycleType] || 0) + 1;
+                }
+            });
+            
+            const totalWithCycles = primes.filter(p => findCyclePeriod(p) > 0).length;
+            
+            for (const m in typeCounts) {
+                typePercentages[m] = (typeCounts[m] / totalWithCycles) * 100;
+            }
+            
+            const sortedTypes = Object.keys(typeCounts).map(Number).sort((a,b) => a-b);
+            
+            // Generate HTML report
+            let html = '<div class="result-box">';
+            html += '<h4>Distribution Analysis for Primes up to ' + max + '</h4>';
+            
+            html += '<table>';
+            html += '<thead><tr><th>Cycle Type (m)</th><th>Count</th><th>Percentage</th></tr></thead>';
+            html += '<tbody>';
+            
+            sortedTypes.forEach(m => {
+                const count = typeCounts[m];
+                const pct = typePercentages[m].toFixed(2);
+                
+                html += '<tr' + (m === 1 ? ' style="background: #e8f5e9;"' : '') + '>';
+                html += '<td><strong>' + m + '</strong></td>';
+                html += '<td>' + count + '</td>';
+                html += '<td><strong>' + pct + '%</strong></td>';
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            
+            html += '<h4>Key Findings:</h4>';
+            html += '<ul style="margin-left: 30px; line-height: 1.8;">';
+            html += '<li><strong>Type 1 (Reptend):</strong> ' + typeCounts[1] + ' primes (' + typePercentages[1].toFixed(1) + '%)</li>';
+            html += '<li><strong>Type 2:</strong> ' + typeCounts[2] + ' primes (' + typePercentages[2].toFixed(1) + '%)</li>';
+            if (typeCounts[3]) html += '<li><strong>Type 3:</strong> ' + typeCounts[3] + ' primes (' + typePercentages[3].toFixed(1) + '%)</li>';
+            html += '<li><strong>Observation:</strong> The distribution shows exponential decay with most primes in lower cycle types</li>';
+            html += '</ul>';
+            
+            // Artin's conjecture
+            const artinPrediction = (totalWithCycles * 0.3739558136).toFixed(1);
+            const artinActual = typeCounts[1];
+            const artinError = Math.abs(artinActual - artinPrediction);
+            
+            html += '<h4>Artin\'s Conjecture on Primitive Roots:</h4>';
+            html += '<div class="info-box">';
+            html += '<p><strong><a href="https://en.wikipedia.org/wiki/Artin%27s_conjecture_on_primitive_roots" target="_blank" style="color: #667eea;">Artin\'s Conjecture</a></strong> (1927) predicts that approximately <strong>37.395...%</strong> of primes have 10 as a primitive root, making them reptend primes (cycle type m=1).</p>';
+            html += '<p><strong>Artin\'s constant:</strong> C<sub>Artin</sub> ≈ 0.3739558136</p>';
+            html += '<table style="margin: 10px 0;">';
+            html += '<tr><th>Metric</th><th>Value</th></tr>';
+            html += '<tr><td>Artin predicts</td><td>' + artinPrediction + ' reptend primes</td></tr>';
+            html += '<tr><td>Actual count</td><td>' + artinActual + ' reptend primes</td></tr>';
+            html += '<tr><td>Error</td><td>' + artinError + ' primes (' + ((artinError/artinPrediction)*100).toFixed(1) + '%)</td></tr>';
+            html += '<tr><td>Actual percentage</td><td>' + typePercentages[1].toFixed(2) + '%</td></tr>';
+            html += '</table>';
+            html += '<p><em>Note: Artin\'s conjecture remains unproven but is supported by extensive numerical evidence.</em></p>';
+            html += '</div>';
+            
+            // Benford's Law comparison
+            const benfordPredictions = [30.1, 17.6, 12.5]; // First 3 digits
+            const benfordLabels = ['Type/Digit 1', 'Type/Digit 2', 'Type/Digit 3'];
+            
+            html += '<h4>Comparison with Benford\'s Law:</h4>';
+            html += '<div class="info-box" style="background: #fff3e0; border-left-color: #ff9800;">';
+            html += '<p><strong><a href="https://en.wikipedia.org/wiki/Benford%27s_law" target="_blank" style="color: #e65100;">Benford\'s Law</a></strong> predicts the distribution of leading digits in many naturally occurring datasets. How do cycle type frequencies compare?</p>';
+            html += '<table style="margin: 10px 0;">';
+            html += '<tr><th>Distribution</th><th>Type 1</th><th>Type 2</th><th>Type 3</th></tr>';
+            html += '<tr><td><strong>Benford\'s Law</strong></td><td>30.1%</td><td>17.6%</td><td>12.5%</td></tr>';
+            html += '<tr><td><strong>Artin\'s Conjecture</strong></td><td>37.4%</td><td>-</td><td>-</td></tr>';
+            html += '<tr style="background: #e8f5e9;"><td><strong>Observed (Reptend)</strong></td>';
+            html += '<td><strong>' + typePercentages[1].toFixed(1) + '%</strong></td>';
+            html += '<td><strong>' + (typePercentages[2] ? typePercentages[2].toFixed(1) : '-') + '%</strong></td>';
+            html += '<td><strong>' + (typePercentages[3] ? typePercentages[3].toFixed(1) : '-') + '%</strong></td>';
+            html += '</tr>';
+            html += '</table>';
+            
+            // Calculate chi-square or correlation
+            const observed = [typePercentages[1], typePercentages[2] || 0, typePercentages[3] || 0];
+            const benfordMatch = observed.map((obs, i) => {
+                const diff = Math.abs(obs - benfordPredictions[i]);
+                return diff < 5 ? '✓' : diff < 10 ? '~' : '✗';
+            });
+            
+            html += '<p><strong>Pattern Analysis:</strong></p>';
+            html += '<ul style="margin-left: 30px; line-height: 1.8;">';
+            html += '<li><strong>Type 1:</strong> Observed ' + typePercentages[1].toFixed(1) + '% vs Benford 30.1% vs Artin 37.4%';
+            html += ' → <em>Matches Artin closely (' + benfordMatch[0] + ')</em></li>';
+            
+            if (typePercentages[2]) {
+                html += '<li><strong>Type 2:</strong> Observed ' + typePercentages[2].toFixed(1) + '% vs Benford 17.6%';
+                const diff2 = Math.abs(typePercentages[2] - 17.6);
+                html += ' → <em>Difference: ' + diff2.toFixed(1) + '% (' + benfordMatch[1] + ')</em></li>';
+            }
+            
+            if (typePercentages[3]) {
+                html += '<li><strong>Type 3:</strong> Observed ' + typePercentages[3].toFixed(1) + '% vs Benford 12.5%';
+                const diff3 = Math.abs(typePercentages[3] - 12.5);
+                html += ' → <em>Difference: ' + diff3.toFixed(1) + '% (' + benfordMatch[2] + ')</em></li>';
+            }
+            
+            html += '</ul>';
+            
+            html += '<p><strong>Key Insight:</strong> Type 1 (reptend) follows <strong>Artin\'s prediction (37.4%)</strong> closely, which is notably higher than Benford\'s 30.1%. Types 2 and 3 may show varying alignment with Benford\'s distribution, revealing the interplay between number-theoretic structure and natural distributions.</p>';
+            html += '</div>';
+            
+            // Predictive model
+            html += '<h4>Predicting Cycle Length:</h4>';
+            html += '<p>Given a random prime p, the probability of each cycle type is:</p>';
+            html += '<ul style="margin-left: 30px;">';
+            sortedTypes.slice(0, 6).forEach(m => {
+                html += '<li><strong>P(m=' + m + ')</strong> ≈ ' + typePercentages[m].toFixed(1) + '%';
+                if (m === 1) html += ' → c = p - 1 (maximum cycle)';
+                else html += ' → c = (p - 1)/' + m;
+                html += '</li>';
+            });
+            html += '</ul>';
+            
+            html += '<p><strong>Most likely prediction:</strong> A random prime is most likely to be <strong>reptend (m=1)</strong> with ' + 
+                    typePercentages[1].toFixed(1) + '% probability, closely matching Artin\'s prediction of 37.4%.</p>';
+            
+            html += '</div>';
+            
+            document.getElementById('decayAnalysisContainer').innerHTML = html;
+            
+            // Generate comparison chart with Benford overlay
+            const ctx = document.getElementById('decayChart').getContext('2d');
+            
+            if (decayChartInstance) {
+                decayChartInstance.destroy();
+            }
+            
+            const labels = sortedTypes.slice(0, 9).map(m => 'm=' + m);
+            const counts = sortedTypes.slice(0, 9).map(m => typeCounts[m] || 0);
+            const percentages = sortedTypes.slice(0, 9).map(m => typePercentages[m] || 0);
+            
+            // Benford's Law percentages for comparison
+            const benford = [30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6];
+            
+            decayChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Actual Distribution (%)',
+                        data: percentages,
+                        backgroundColor: sortedTypes.slice(0, 9).map((m, i) => {
+                            const colors = ['rgba(0, 200, 0, 0.8)', 'rgba(255, 0, 0, 0.7)', 
+                                          'rgba(54, 162, 235, 0.7)', 'rgba(255, 206, 86, 0.7)',
+                                          'rgba(153, 102, 255, 0.7)', 'rgba(255, 159, 64, 0.7)'];
+                            return colors[i] || 'rgba(201, 203, 207, 0.7)';
+                        }),
+                        borderWidth: 1
+                    }, {
+                        label: 'Benford\'s Law (%)',
+                        data: benford,
+                        type: 'line',
+                        borderColor: '#ff6384',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        fill: false,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Percentage (%)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Cycle Type'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Cycle Type Distribution vs Benford\'s Law (up to ' + max + ')',
+                            font: { size: 16 }
+                        },
+                        subtitle: {
+                            display: true,
+                            text: 'Reptend (m=1): ' + typePercentages[1].toFixed(1) + '% | Artin predicts: 37.4% | Benford predicts: 30.1%',
+                            font: { size: 12 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    if (context.datasetIndex === 0) {
+                                        const m = sortedTypes[context.dataIndex];
+                                        return 'Count: ' + (typeCounts[m] || 0);
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // ========== POLAR CHART ==========
+        
+        let polarChartInstance = null;
+        
+        function generatePolarChart() {
+            const max = parseInt(document.getElementById('polarMax').value);
+            const goldenAngleDeg = 137.507764;
+            const goldenAngleRad = goldenAngleDeg * Math.PI / 180;
+            
+            const primes = new Set(getPrimes(max));
+            const reptendPrimes = new Set([...primes].filter(p => isReptendPrime(p)));
+            
+            const compositeData = [];
+            const primeData = [];
+            const reptendData = [];
+            
+            for (let i = 1; i <= max; i++) {
+                const theta = (i * goldenAngleRad);
+                const radius = Math.log(i + 1);
+                
+                const x = radius * Math.cos(theta);
+                const y = radius * Math.sin(theta);
+                
+                if (reptendPrimes.has(i)) {
+                    reptendData.push({ x, y });
+                } else if (primes.has(i)) {
+                    primeData.push({ x, y });
+                } else {
+                    compositeData.push({ x, y });
+                }
+            }
+            
+            const ctx = document.getElementById('polarChart').getContext('2d');
+            
+            if (polarChartInstance) {
+                polarChartInstance.destroy();
+            }
+            
+            polarChartInstance = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Composites',
+                            data: compositeData,
+                            backgroundColor: 'rgba(128, 128, 128, 0.4)',
+                            pointRadius: 2
+                        },
+                        {
+                            label: 'Primes',
+                            data: primeData,
+                            backgroundColor: 'rgba(255, 0, 0, 0.6)',
+                            pointRadius: 3
+                        },
+                        {
+                            label: 'Reptend Primes',
+                            data: reptendData,
+                            backgroundColor: 'rgba(0, 200, 0, 0.9)',
+                            pointRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { type: 'linear', position: 'center', grid: { color: 'rgba(0, 0, 0, 0.1)' }, ticks: { display: false } },
+                        y: { type: 'linear', position: 'center', grid: { color: 'rgba(0, 0, 0, 0.1)' }, ticks: { display: false } }
+                    },
+                    plugins: {
+                        title: { display: true, text: `Golden Angle Polar Plot (1 to ${max})`, font: { size: 18 } },
+                        legend: { display: true, position: 'top' }
+                    }
+                }
+            });
+        }
+        
+        // ========== CODE QUESTIONS ==========
+        
+        function showCodeQuestion(questionNum) {
+            let html = '<div class="result-box" style="margin-top: 20px;">';
+            
+            if (questionNum === 1) {
+                html += '<h4>Q1: Why do we track remainders in a dictionary?</h4>';
+                html += '<button onclick="revealAnswer(1)">Reveal Answer</button>';
+                html += '<div id="answer1" style="display: none; margin-top: 15px;">';
+                html += '<p><strong>Answer:</strong> In long division, once we see a remainder we\'ve seen before, the decimal digits will start repeating. The dictionary maps each remainder to when it first appeared.</p>';
+                html += '<p><strong>Example for 1/7:</strong></p>';
+                html += '<ul style="margin-left: 30px;">';
+                html += '<li>Start with remainder 1 at position 0</li>';
+                html += '<li>After 6 steps, remainder becomes 1 again</li>';
+                html += '<li>Cycle length = 6 - 0 = 6</li>';
+                html += '</ul>';
+                html += '</div>';
+            } else if (questionNum === 2) {
+                html += '<h4>Q2: What\'s special about the golden angle?</h4>';
+                html += '<button onclick="revealAnswer(2)">Reveal Answer</button>';
+                html += '<div id="answer2" style="display: none; margin-top: 15px;">';
+                html += '<p><strong>Answer:</strong> The golden angle (≈137.508°) creates optimal spacing without radial alignment artifacts. It\'s related to the golden ratio φ = (1+√5)/2.</p>';
+                html += '<p><strong>Why it matters:</strong></p>';
+                html += '<ul style="margin-left: 30px;">';
+                html += '<li>360° / φ² ≈ 137.508°</li>';
+                html += '<li>Prevents points from lining up on radial spokes</li>';
+                html += '<li>Reveals natural patterns in prime distribution</li>';
+                html += '<li>Used in nature (sunflower seeds, pinecones)</li>';
+                html += '</ul>';
+                html += '</div>';
+            } else if (questionNum === 3) {
+                html += '<h4>Q3: Why is cycle type defined as m = (p-1)/c?</h4>';
+                html += '<button onclick="revealAnswer(3)">Reveal Answer</button>';
+                html += '<div id="answer3" style="display: none; margin-top: 15px;">';
+                html += '<p><strong>Answer:</strong> By Fermat\'s Little Theorem, 10<sup>p-1</sup> ≡ 1 (mod p) for any prime p. The cycle length c must divide p-1.</p>';
+                html += '<p><strong>The relationship:</strong></p>';
+                html += '<ul style="margin-left: 30px;">';
+                html += '<li>If c = p-1, then m = 1 (reptend prime)</li>';
+                html += '<li>If c = (p-1)/2, then m = 2</li>';
+                html += '<li>If c = (p-1)/3, then m = 3</li>';
+                html += '<li>m tells us how many times c "fits into" the maximum possible length</li>';
+                html += '</ul>';
+                html += '</div>';
+            } else if (questionNum === 4) {
+                html += '<h4>Q4: Why use logarithmic radii in the polar plot?</h4>';
+                html += '<button onclick="revealAnswer(4)">Reveal Answer</button>';
+                html += '<div id="answer4" style="display: none; margin-top: 15px;">';
+                html += '<p><strong>Answer:</strong> Using r = ln(n) compresses large numbers so we can see patterns across many orders of magnitude.</p>';
+                html += '<p><strong>Comparison:</strong></p>';
+                html += '<table style="margin: 15px 0;">';
+                html += '<tr><th>n</th><th>Linear r = n</th><th>Log r = ln(n)</th></tr>';
+                html += '<tr><td>10</td><td>10</td><td>2.30</td></tr>';
+                html += '<tr><td>100</td><td>100</td><td>4.61</td></tr>';
+                html += '<tr><td>1000</td><td>1000</td><td>6.91</td></tr>';
+                html += '</table>';
+                html += '<p>With linear radii, large numbers would be off the chart. Logarithmic scaling keeps everything visible!</p>';
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            
+            document.getElementById('codeQuestionResult').innerHTML = html;
+        }
+        
+        function revealAnswer(questionNum) {
+            document.getElementById('answer' + questionNum).style.display = 'block';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            generateCycleChart();
+        });
+    </script>
+</body>
+</html>
+
